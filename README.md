@@ -10,6 +10,17 @@ it into an at-a-glance overview with trends, things to watch, and risk factors.
 Built with **SwiftUI + SwiftData + HealthKit**, with **no backend and no network** — your
 health data physically cannot leave the device.
 
+## Why I built this
+
+Personal health information is scattered across portals, paper, and memory, and most apps
+that promise to pull it together also want to put it on someone else's server. I wanted a
+single, **private** place to capture my full health picture — history, medications, family
+history, mental health, and Apple Watch data — and have it surface patterns worth raising
+with a doctor, without any of that data leaving my phone. It's also where I taught myself
+modern iOS: SwiftUI, SwiftData, HealthKit, and Swift Charts.
+
+> *(Personalize this paragraph in your own words before sharing — it reads best in your voice.)*
+
 ## Screenshots
 
 | Insights overview | Apple Watch trends |
@@ -71,6 +82,23 @@ HealthCompanion/
   Support/       Reusable UI, autocomplete, reference data, sample data
 ```
 
+## Engineering highlights
+
+A few decisions I'd call out:
+
+- **Explainable insights engine** — `InsightsEngine` is a *pure function* over the user's
+  data (`Features/Overview/InsightsEngine.swift`): no diagnosis, every insight carries the
+  evidence that triggered it, and because it's pure it's fully **unit-tested**.
+- **Privacy by construction** — there is no networking entitlement at all, so the data
+  *cannot* leave the device. The threat model is enforced by the build, not by policy.
+- **Versioned SwiftData schema + migration plan**, so model changes can preserve user data.
+- **HealthKit ingest** via `HKStatisticsCollectionQuery` aggregated into compact daily
+  summaries cached in SwiftData, charted with **Swift Charts**.
+- **Reusable SwiftUI components** — an autocomplete field, a wrapping `Layout`, and a faces
+  pain scale, all driven from bundled offline reference data.
+- **Tested** — `xcodebuild test` runs a suite covering trend detection, risk rules, the
+  PHQ-9 safety flag, and screening scoring.
+
 ## Roadmap / ideas
 
 - Proper schema migration stages as the model evolves
@@ -85,6 +113,12 @@ This software is provided for **informational and educational purposes only**. I
 intended to diagnose, treat, cure, or prevent any disease, is **not a medical device**, and
 does not replace professional medical advice. If you may be experiencing a medical emergency,
 call your local emergency number.
+
+## Development note
+
+Built as a learning project with **AI pair-programming (Claude)**, with me directing the
+product and architecture decisions and reviewing the code. Calling that out in the spirit of
+transparency.
 
 ## License
 
