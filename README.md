@@ -1,13 +1,13 @@
 # Health Companion
 
-A private, **on-device** iOS app to organize your whole health picture — medical history,
-medications, family history, mental health, and Apple Health / Apple Watch data — and turn
+A private, **on-device** iOS app to organize your whole health picture: medical history,
+medications, family history, mental health, and Apple Health / Apple Watch data, and turn
 it into an at-a-glance overview with trends, things to watch, and risk factors.
 
 > ⚕️ **Informational only.** This app does not diagnose, treat, or predict disease, and is
-> not a medical device or a substitute for professional care. Always talk to a clinician.
+> not a medical device or a substitute for professional care. Always talk to a clinician!
 
-Built with **SwiftUI + SwiftData + HealthKit**, with **no backend and no network** — your
+Built with **SwiftUI + SwiftData + HealthKit**, with **no backend and no network** so that your
 health data physically cannot leave the device.
 
 ## Why I built this
@@ -16,10 +16,7 @@ Personal health information is scattered across portals, paper, and memory, and 
 that promise to pull it together also want to put it on someone else's server. I wanted a
 single, **private** place to capture my full health picture — history, medications, family
 history, mental health, and Apple Watch data — and have it surface patterns worth raising
-with a doctor, without any of that data leaving my phone. It's also where I taught myself
-modern iOS: SwiftUI, SwiftData, HealthKit, and Swift Charts.
-
-> *(Personalize this paragraph in your own words before sharing — it reads best in your voice.)*
+with a doctor, without any of that data leaving my phone. It's also where I taught myself coding with Claude as a fun exercise, along with modern iOS: SwiftUI, SwiftData, HealthKit, and Swift Charts.
 
 ## Screenshots
 
@@ -40,7 +37,7 @@ modern iOS: SwiftUI, SwiftData, HealthKit, and Swift Charts.
   Swift Charts.
 - **Insights engine** — a transparent, explainable rules engine that surfaces a *For you*
   section (trends, watch-items) and a *Things to discuss* section (risk factors). Every
-  insight cites the evidence that triggered it. No diagnosis — observations only.
+  insight cites the evidence that triggered it. No diagnosis, just observations.
 - **Doctor summary** — export a printable **PDF** of your records and recent observations.
 - **Privacy & security** — on-device storage with file protection, Face ID / passcode lock,
   and no analytics or network access.
@@ -107,18 +104,18 @@ A few decisions I'd call out:
 - Optional encrypted iCloud backup (currently device-only by design)
 - JSON backup export/import
 
-## Disclaimer
+## Disclaimer!
 
 This software is provided for **informational and educational purposes only**. It is not
 intended to diagnose, treat, cure, or prevent any disease, is **not a medical device**, and
-does not replace professional medical advice. If you may be experiencing a medical emergency,
+**does not replace professional medical advice**. If you may be experiencing a medical emergency, please
 call your local emergency number.
 
 ## Development note
 
 Built as a learning project with **AI pair-programming (Claude)**, with me directing the
-product and architecture decisions and reviewing the code. Calling that out in the spirit of
-transparency.
+product, architecture decisions, and reviewing the code. Calling that out in the spirit of
+transparency! :)
 
 ## License
 
