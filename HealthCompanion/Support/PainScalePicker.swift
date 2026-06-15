@@ -62,6 +62,8 @@ struct PainScalePicker: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Pain level \(v), \(PainScale.descriptor(for: v))")
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
 

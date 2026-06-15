@@ -6,15 +6,23 @@ import Charts
 
 struct MetricChartCard: View {
     let metric: HealthMetric
-    @Query private var samples: [HealthSampleSummary]
+    let days: Int
+    @Query private var allSamples: [HealthSampleSummary]
 
-    init(metric: HealthMetric) {
+    init(metric: HealthMetric, days: Int) {
         self.metric = metric
+        self.days = days
         let raw = metric.rawValue
-        _samples = Query(
+        _allSamples = Query(
             filter: #Predicate<HealthSampleSummary> { $0.metricRaw == raw },
             sort: \HealthSampleSummary.periodStart
         )
+    }
+
+    /// Samples within the selected day window.
+    private var samples: [HealthSampleSummary] {
+        let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: .now) ?? .now
+        return allSamples.filter { $0.periodStart >= cutoff }
     }
 
     private var latest: HealthSampleSummary? { samples.last }
@@ -33,6 +41,8 @@ struct MetricChartCard: View {
                 }
                 chart
                     .frame(height: 130)
+                    .accessibilityLabel("\(metric.label) trend over \(days) days")
+                    .accessibilityValue(latest.map { "Latest \(valueString($0.value))\(unitSuffix)" } ?? "")
             }
             .padding()
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))

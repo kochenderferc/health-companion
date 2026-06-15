@@ -11,97 +11,63 @@ struct OverviewView: View {
     @Query private var family: [FamilyMember]
     @Query private var allergies: [Allergy]
 
+    @State private var selectedInsight: GeneratedInsight?
+
+    private var model: OverviewModel {
+        OverviewModel(journal: journal, moods: moods, screenings: screenings,
+                      summaries: healthSummaries, medications: medications,
+                      conditions: conditions, family: family, allergies: allergies)
+    }
+
     var body: some View {
+        let model = self.model
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    summaryHeader
-                    ForYouSection(insights: forYouInsights)
+                    summaryHeader(model)
+                    ForYouSection(insights: model.forYou) { selectedInsight = $0 }
                     HealthTrendsSection(summaries: healthSummaries)
                     MindSection(moods: moods, screenings: screenings)
                     JournalSection(entries: journal)
-                    RiskFactorsSection(items: riskInsights)
+                    RiskFactorsSection(items: model.risk) { selectedInsight = $0 }
                 }
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Overview")
+            .sheet(item: $selectedInsight) { InsightDetailView(insight: $0) }
         }
     }
 
-    // MARK: Summary header
-
-    private var summaryHeader: some View {
+    private func summaryHeader(_ model: OverviewModel) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Your health at a glance")
                 .font(.title3.bold())
-            Text(summarySentence)
+            Text(model.summarySentence)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.9))
             HStack(spacing: 10) {
-                StatChip(value: "\(activeMedCount)", caption: "active meds")
-                StatChip(value: "\(entriesThisWeek)", caption: "entries / wk")
-                StatChip(value: latestMoodEmoji, caption: "last mood")
-                StatChip(value: "\(conditions.count)", caption: "conditions")
+                heroChip("\(model.activeMedCount)", "active meds")
+                heroChip("\(model.entriesThisWeek)", "entries / wk")
+                heroChip(model.latestMoodEmoji, "last mood")
+                heroChip("\(model.conditionCount)", "conditions")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Theme.heroGradient, in: RoundedRectangle(cornerRadius: Theme.corner))
+        .foregroundStyle(.white)
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: Insights engine
-
-    private var generatedInsights: [GeneratedInsight] {
-        InsightsEngine.generate(InsightInput(
-            summaries: healthSummaries,
-            moods: moods,
-            journal: journal,
-            medications: medications,
-            conditions: conditions,
-            family: family,
-            allergies: allergies,
-            screenings: screenings
-        ))
-    }
-
-    private var forYouInsights: [GeneratedInsight] {
-        generatedInsights.filter { $0.kind != .riskFactor }
-    }
-
-    private var riskInsights: [GeneratedInsight] {
-        generatedInsights.filter { $0.kind == .riskFactor }
-    }
-
-    // MARK: Derived values
-
-    private var activeMedCount: Int { medications.filter(\.isActive).count }
-
-    private var entriesThisWeek: Int {
-        let weekAgo = Date.now.addingTimeInterval(-7 * 24 * 3600)
-        return journal.filter { $0.timestamp >= weekAgo }.count
-    }
-
-    private var latestMoodEmoji: String {
-        guard let mood = moods.first else { return "—" }
-        return MoodFace.emoji(for: mood.valence)
-    }
-
-    private var summarySentence: String {
-        var bits: [String] = []
-        if entriesThisWeek > 0 {
-            bits.append("logged \(entriesThisWeek) journal \(entriesThisWeek == 1 ? "entry" : "entries") this week")
+    private func heroChip(_ value: String, _ caption: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.title3.bold())
+            Text(caption).font(.caption2).foregroundStyle(.white.opacity(0.85))
         }
-        if let mood = moods.first {
-            bits.append("your last check-in felt \(MoodFace.label(for: mood.valence).lowercased())")
-        }
-        if activeMedCount > 0 {
-            bits.append("you're tracking \(activeMedCount) active \(activeMedCount == 1 ? "medication" : "medications")")
-        }
-        guard !bits.isEmpty else {
-            return "Start by adding your records, logging a journal entry, or capturing your mood — your summary will build from there."
-        }
-        return "You've " + bits.joined(separator: ", ") + "."
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
     }
 }
 

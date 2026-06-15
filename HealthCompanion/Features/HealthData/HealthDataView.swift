@@ -5,6 +5,7 @@ struct HealthDataView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \HealthSampleSummary.periodStart) private var summaries: [HealthSampleSummary]
     @State private var manager = HealthKitManager.shared
+    @State private var rangeDays = 30
 
     /// Display order for the trend charts.
     private let order: [HealthMetric] = [
@@ -32,8 +33,15 @@ struct HealthDataView: View {
                         }
                         .padding(.top, 40)
                     } else {
+                        Picker("Range", selection: $rangeDays) {
+                            Text("7 days").tag(7)
+                            Text("30 days").tag(30)
+                            Text("90 days").tag(90)
+                        }
+                        .pickerStyle(.segmented)
+
                         ForEach(presentMetrics) { metric in
-                            MetricChartCard(metric: metric)
+                            MetricChartCard(metric: metric, days: rangeDays)
                         }
                     }
                 }

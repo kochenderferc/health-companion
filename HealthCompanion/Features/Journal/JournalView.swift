@@ -6,6 +6,17 @@ struct JournalView: View {
     @Environment(\.modelContext) private var context
     @State private var editing: JournalEntry?
     @State private var showingNew = false
+    @State private var searchText = ""
+
+    private var filtered: [JournalEntry] {
+        let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !query.isEmpty else { return entries }
+        return entries.filter {
+            $0.title.lowercased().contains(query)
+                || $0.body.lowercased().contains(query)
+                || $0.tags.contains { $0.lowercased().contains(query) }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -19,12 +30,18 @@ struct JournalView: View {
                     )
                 } else {
                     List {
-                        ForEach(entries) { entry in
+                        ForEach(filtered) { entry in
                             Button { editing = entry } label: { JournalRow(entry: entry) }
                                 .buttonStyle(.plain)
                         }
                         .onDelete(perform: delete)
                     }
+                    .overlay {
+                        if filtered.isEmpty {
+                            ContentUnavailableView.search(text: searchText)
+                        }
+                    }
+                    .searchable(text: $searchText, prompt: "Search entries and tags")
                 }
             }
             .navigationTitle("Journal")
@@ -44,7 +61,7 @@ struct JournalView: View {
 
     private func delete(at offsets: IndexSet) {
         for index in offsets {
-            let entry = entries[index]
+            let entry = filtered[index]
             entry.photoFileNames.forEach(MediaStore.delete)
             context.delete(entry)
         }
